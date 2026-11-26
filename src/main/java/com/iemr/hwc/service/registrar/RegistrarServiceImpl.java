@@ -699,6 +699,18 @@ public class RegistrarServiceImpl implements RegistrarService {
 		return benDetails;
 	}
 
+	/**
+	 * Registration reply: the same message as before, plus the new patient's IDs as fields (as TM-API
+	 * returns them) so the UI can save the patient's consent with benRegId without searching for them.
+	 */
+	private String registrationResponse(Long beneficiaryID, Long beneficiaryRegID) {
+		JsonObject reply = new JsonObject();
+		reply.addProperty("response", "Beneficiary successfully registered. Beneficiary ID is : " + beneficiaryID);
+		reply.addProperty("benGenId", beneficiaryID);
+		reply.addProperty("benRegId", beneficiaryRegID);
+		return reply.toString();
+	}
+
 	// New beneficiary registration with common and identity
 	public String registerBeneficiary(String comingRequest, String Authorization) throws Exception {
 
@@ -719,15 +731,14 @@ public class RegistrarServiceImpl implements RegistrarService {
 
 			BeneficiaryFlowStatus obj = InputMapper.gson().fromJson(comingRequest, BeneficiaryFlowStatus.class);
 			if (obj != null && obj.getIsMobile() != null && obj.getIsMobile()) {
-				response1.setResponse("Beneficiary successfully registered. Beneficiary ID is : " + beneficiaryID);
+				response1.setResponse(registrationResponse(beneficiaryID, beneficiaryRegID));
 			} else {
 				int i = commonBenStatusFlowServiceImpl.createBenFlowRecord(comingRequest, beneficiaryRegID,
 						beneficiaryID);
 
 				if (i > 0) {
 					if (i == 1)
-						response1.setResponse(
-								"Beneficiary successfully registered. Beneficiary ID is : " + beneficiaryID);
+						response1.setResponse(registrationResponse(beneficiaryID, beneficiaryRegID));
 				} else {
 					response1.setError(5000, "Error in registration; please contact administrator");
 					// log error that beneficiaryID generated but flow part is not
