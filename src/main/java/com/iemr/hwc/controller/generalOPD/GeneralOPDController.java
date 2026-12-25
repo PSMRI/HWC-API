@@ -65,6 +65,8 @@ import io.swagger.v3.oas.annotations.Operation;
 @RestController
 @RequestMapping(value = "/generalOPD", headers = "Authorization", consumes = "application/json", produces = "application/json")
 public class GeneralOPDController {
+	private static final String INVALID_REQUEST = "Invalid request";
+
 	private Logger logger = LoggerFactory.getLogger(this.getClass().getSimpleName());
 
 	private GeneralOPDServiceImpl generalOPDServiceImpl;
@@ -94,7 +96,7 @@ public class GeneralOPDController {
 
 				JsonElement jsnElmnt = JsonParser.parseString(requestObj);
 				if (!jsnElmnt.isJsonObject()) {
-					response.setError(OutputResponse.BAD_REQUEST, "Invalid request");
+					response.setError(OutputResponse.BAD_REQUEST, INVALID_REQUEST);
 					return response.toStringWithHttpStatus();
 				}
 				jsnOBJ = jsnElmnt.getAsJsonObject();
@@ -102,8 +104,8 @@ public class GeneralOPDController {
 				String genOPDRes = generalOPDServiceImpl.saveNurseData(jsnOBJ, Authorization);
 				response.setResponse(genOPDRes);
 			} catch (JsonParseException e) {
-				logger.error("Invalid request body for nurse data saving :" + e.getMessage());
-				response.setError(OutputResponse.BAD_REQUEST, "Invalid request");
+				logger.error("Invalid request body for nurse data saving : {}", e.getMessage());
+				response.setError(OutputResponse.BAD_REQUEST, INVALID_REQUEST);
 			} catch (Exception e) {
 				logger.error("Error in nurse data saving :" + e.getMessage());
 				generalOPDServiceImpl.deleteVisitDetails(jsnOBJ);
