@@ -23,11 +23,13 @@ package com.iemr.hwc.controller.common.main;
 
 import jakarta.ws.rs.core.MediaType;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.repository.query.Param;
+import org.springframework.http.ResponseEntity;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -47,6 +49,8 @@ import com.iemr.hwc.utils.mapper.InputMapper;
 import com.iemr.hwc.utils.response.OutputResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 
 @RestController
 @RequestMapping(value = "/common", headers = "Authorization", consumes = "application/json", produces = "application/json")
@@ -298,28 +302,30 @@ public class WorklistController {
 
 	// Start of Fetch Previous Medical History...
 	@Operation(summary = "Get beneficiary history")
+	@ApiResponses({
+			@ApiResponse(responseCode = "200", description = "Beneficiary history returned"),
+			@ApiResponse(responseCode = "400", description = "Invalid request or missing beneficiary registration ID"),
+			@ApiResponse(responseCode = "500", description = "Could not retrieve beneficiary history")
+	})
 	@PostMapping(value = { "/getBenPastHistory" })
-	public String getBenPastHistory(@Param(value = "{\"benRegID\":\"Long\"}") @RequestBody String comingRequest) {
+	public ResponseEntity<String> getBenPastHistory(
+			@Param(value = "{\"benRegID\":\"Long\"}") @RequestBody String comingRequest) {
 		OutputResponse response = new OutputResponse();
-
-		logger.info("getBenPastHistory request:" + comingRequest);
+		long benRegID;
 		try {
-			JSONObject obj = new JSONObject(comingRequest);
-			if (obj.has("benRegID")) {
-				Long benRegID = obj.getLong("benRegID");
-				String s = commonServiceImpl.getBenPastHistoryData(benRegID);
-				response.setResponse(s);
+			benRegID = new JSONObject(comingRequest).getLong("benRegID");
+		} catch (JSONException e) {
+			response.setError(OutputResponse.BAD_REQUEST, "Invalid request");
+			return response.toStringWithHttpStatus();
+		}
 
-			} else {
-				logger.info("Invalid Request Data.");
-				response.setError(5000, "Invalid request");
-			}
-			logger.info("getBenPastHistory response:" + response);
+		try {
+			response.setResponse(commonServiceImpl.getBenPastHistoryData(benRegID));
 		} catch (Exception e) {
-			response.setError(5000, "Error while getting illness and surgery history");
+			response.setError(OutputResponse.GENERIC_FAILURE, "Error while getting illness and surgery history");
 			logger.error("Error in getBenPastHistory:" + e);
 		}
-		return response.toString();
+		return response.toStringWithHttpStatus();
 	}
 
 	@Operation(summary = "Get beneficiary tobacco consumption history")
