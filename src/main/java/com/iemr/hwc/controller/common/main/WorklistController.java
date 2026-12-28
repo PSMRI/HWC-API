@@ -56,6 +56,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 @RequestMapping(value = "/common", headers = "Authorization", consumes = "application/json", produces = "application/json")
 public class WorklistController {
 
+	private static final String BEN_REG_ID = "benRegID";
+
 	private Logger logger = LoggerFactory.getLogger(this.getClass().getSimpleName());
 	private CommonDoctorServiceImpl commonDoctorServiceImpl;
 	private CommonNurseServiceImpl commonNurseServiceImpl;
@@ -313,7 +315,7 @@ public class WorklistController {
 		OutputResponse response = new OutputResponse();
 		long benRegID;
 		try {
-			benRegID = new JSONObject(comingRequest).getLong("benRegID");
+			benRegID = new JSONObject(comingRequest).getLong(BEN_REG_ID);
 		} catch (JSONException e) {
 			response.setError(OutputResponse.BAD_REQUEST, "Invalid request");
 			return response.toStringWithHttpStatus();
